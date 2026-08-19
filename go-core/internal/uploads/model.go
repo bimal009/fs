@@ -21,7 +21,6 @@ type File struct {
 	MimeType     *string    `db:"mime_type" json:"mime_type,omitempty"`
 	SizeBytes    *int64     `db:"size_bytes" json:"size_bytes,omitempty"`
 	Status       FileStatus `db:"status" json:"status"`
-	StoragePath  *string    `db:"storage_path" json:"storage_path,omitempty"`
 	SHA256       *string    `db:"sha256" json:"sha256,omitempty"`
 	TotalChunks  *int       `db:"total_chunks" json:"total_chunks,omitempty"`
 	ErrorMessage *string    `db:"error_message" json:"error_message,omitempty"`

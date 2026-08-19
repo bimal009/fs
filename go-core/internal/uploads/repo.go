@@ -38,7 +38,6 @@ func scanFile(row pgx.Row) (*File, error) {
 		&f.MimeType,
 		&f.SizeBytes,
 		&f.Status,
-		&f.StoragePath,
 		&f.SHA256,
 		&f.TotalChunks,
 		&f.ErrorMessage,
@@ -112,7 +111,7 @@ func (r *fileRepo) SetCompleted(ctx context.Context, tx pgx.Tx, id uuid.UUID, to
 func (r *fileRepo) GetByID(ctx context.Context, id uuid.UUID) (*File, error) {
 	query := `
 		SELECT id, user_id, file_name, mime_type, size_bytes, status,
-		       storage_path, sha256, total_chunks, error_message, created_at, updated_at
+		       sha256, total_chunks, error_message, created_at, updated_at
 		FROM files
 		WHERE id = $1
 	`
@@ -123,7 +122,7 @@ func (r *fileRepo) GetByID(ctx context.Context, id uuid.UUID) (*File, error) {
 func (r *fileRepo) FindResumable(ctx context.Context, userID uuid.UUID, sha256 string, sizeBytes int64) (*File, error) {
 	query := `
 		SELECT id, user_id, file_name, mime_type, size_bytes, status,
-		       storage_path, sha256, total_chunks, error_message, created_at, updated_at
+		       sha256, total_chunks, error_message, created_at, updated_at
 		FROM files
 		WHERE user_id = $1 AND sha256 = $2 AND size_bytes = $3 AND status IN ('pending', 'processing')
 		ORDER BY created_at DESC
@@ -136,7 +135,7 @@ func (r *fileRepo) FindResumable(ctx context.Context, userID uuid.UUID, sha256 s
 func (r *fileRepo) ListByUser(ctx context.Context, userID uuid.UUID) ([]*File, error) {
 	query := `
 		SELECT id, user_id, file_name, mime_type, size_bytes, status,
-		       storage_path, sha256, total_chunks, error_message, created_at, updated_at
+		       sha256, total_chunks, error_message, created_at, updated_at
 		FROM files
 		WHERE user_id = $1
 		ORDER BY created_at DESC

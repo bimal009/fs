@@ -209,10 +209,7 @@ var (
 
 const healthCacheTTL = 3 * time.Second
 
-// GetHealthyNodesCached returns the last known healthy nodes if they were
-// checked within healthCacheTTL, avoiding a TCP round-trip to every node on
-// every chunk upload. Callers that need a fresh view (e.g. after repeated
-// replication failures) should clear the cache via InvalidateHealthCache.
+
 func GetHealthyNodesCached() ([]HealthStats, error) {
 	healthCacheMu.Lock()
 	if time.Since(healthCacheAt) < healthCacheTTL && len(healthCache) > 0 {
@@ -235,8 +232,7 @@ func GetHealthyNodesCached() ([]HealthStats, error) {
 	return nodes, nil
 }
 
-// InvalidateHealthCache forces the next GetHealthyNodesCached call to
-// re-check node health instead of serving a stale cached result.
+
 func InvalidateHealthCache() {
 	healthCacheMu.Lock()
 	healthCacheAt = time.Time{}

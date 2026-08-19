@@ -107,7 +107,7 @@ func handleConn(conn net.Conn, storagePath string) {
 			}
 
 		case message == "UPLOAD":
-			if err := handleUpload(conn, reader, storagePath); err != nil {
+			if err := handleUpload(reader, storagePath); err != nil {
 				fmt.Println("Upload error:", err)
 				conn.Write([]byte("ERROR\n"))
 				return
@@ -136,7 +136,7 @@ type Upload struct {
 	FileHash    string
 }
 
-func handleUpload(conn net.Conn, reader *bufio.Reader, storagePath string) error {
+func handleUpload(reader *bufio.Reader, storagePath string) error {
 	headerLine, err := reader.ReadString('\n')
 	if err != nil {
 		return fmt.Errorf("read header: %w", err)

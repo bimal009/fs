@@ -1,0 +1,4 @@
+
+DROP TABLE IF EXISTS file_chunks;
+DROP TABLE IF EXISTS files;
+DROP TYPE IF EXISTS file_status;

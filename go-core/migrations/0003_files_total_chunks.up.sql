@@ -1,0 +1,1 @@
+ALTER TABLE files ADD COLUMN total_chunks INT;

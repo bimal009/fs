@@ -80,6 +80,15 @@ var StorageNodes = []Node{
 	},
 }
 
+func NodeByStoragePath(path string) (Node, bool) {
+	for _, n := range StorageNodes {
+		if n.StoragePath == path {
+			return n, true
+		}
+	}
+	return Node{}, false
+}
+
 func MustLoadConfig() *Config {
 	var cfg Config
 

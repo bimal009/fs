@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/bimal009/distributed-file-system/cmd/coordinator"
+	"github.com/bimal009/distributed-file-system/configs"
 	"github.com/bimal009/distributed-file-system/internal/checksum"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -157,11 +158,11 @@ func (s *fileService) UploadChunk(ctx context.Context, userID, fileID uuid.UUID,
 		return nil, fmt.Errorf("replicate chunk: %w", err)
 	}
 
-	addrs := make([]string, len(replicaNodes))
+	paths := make([]string, len(replicaNodes))
 	for i, n := range replicaNodes {
-		addrs[i] = n.Address
+		paths[i] = n.Path
 	}
-	storagePath := strings.Join(addrs, ",")
+	storagePath := strings.Join(paths, ",")
 
 	chunk := &FileChunk{
 		FileID:      fileID,
@@ -296,12 +297,17 @@ func (s *fileService) StreamFile(ctx context.Context, userID, fileID uuid.UUID, 
 	}
 
 	for _, c := range chunks {
-		addrs := strings.Split(derefString(c.StoragePath), ",")
+		paths := strings.Split(derefString(c.StoragePath), ",")
 
 		var data []byte
 		var lastErr error
-		for _, addr := range addrs {
-			data, lastErr = coordinator.DownloadChunk(addr, fileID.String(), c.ChunkIndex)
+		for _, path := range paths {
+			node, ok := configs.NodeByStoragePath(path)
+			if !ok {
+				lastErr = fmt.Errorf("no configured node for storage path %q", path)
+				continue
+			}
+			data, lastErr = coordinator.DownloadChunk(node.Address, fileID.String(), c.ChunkIndex)
 			if lastErr == nil {
 				break
 			}
